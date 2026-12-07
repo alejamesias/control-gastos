@@ -131,3 +131,16 @@ button:hover {
     cursor: pointer;
     font-size: 0.8rem;
 }
+
+.btn-limpiar {
+    background-color: #e67e22;
+    margin-top: 8px;
+}
+
+.btn-limpiar:hover {
+    background-color: #d35400;
+}
+
+.saldo-negativo {
+    color: #e74c3c;
+}
