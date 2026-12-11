@@ -1,18 +1,24 @@
-// Datos iniciales de ejemplo
+
 let movimientos = [
     { id: 1, descripcion: 'Salario Mensual', monto: 2500000, tipo: 'ingreso' },
     { id: 2, descripcion: 'Mercado Supermercado', monto: 350000, tipo: 'gasto' }
 ];
 
+// Referencias a elementos del DOM
 const form = document.getElementById('form-movimiento');
 const lista = document.getElementById('lista-movimientos');
 const saldoTotalEl = document.getElementById('saldo-total');
 const totalIngresosEl = document.getElementById('total-ingresos');
 const totalGastosEl = document.getElementById('total-gastos');
+const contadorMovEl = document.getElementById('contador-mov');
 
-// Función principal para renderizar pantalla
-function actualizarInterfaz() {
-    lista.innerHTML = '';
+// Formatea un valor numérico como moneda local con signo pesos
+function formatearMoneda(valor) {
+    return `$${valor.toLocaleString()}`;
+}
+
+// Calcula el total de ingresos, gastos y el saldo disponible
+function calcularTotales() {
     let ingresos = 0;
     let gastos = 0;
 
@@ -22,36 +28,57 @@ function actualizarInterfaz() {
         } else {
             gastos += mov.monto;
         }
+    });
 
+    return {
+        ingresos,
+        gastos,
+        saldo: ingresos - gastos
+    };
+}
+
+// Renderiza la lista de movimientos y actualiza los totales en pantalla
+function actualizarInterfaz() {
+    lista.innerHTML = '';
+
+    movimientos.forEach((mov) => {
         const li = document.createElement('li');
+
         li.className = `item-movimiento ${mov.tipo === 'ingreso' ? 'item-ingreso' : 'item-gasto'}`;
+
         li.innerHTML = `
             <span>${mov.descripcion}</span>
             <div>
-                <strong>${mov.tipo === 'ingreso' ? '+' : '-'}$${mov.monto.toLocaleString()}</strong>
+                <strong>${mov.tipo === 'ingreso' ? '+' : '-'}${formatearMoneda(mov.monto)}</strong>
                 <button class="btn-eliminar" onclick="eliminarMovimiento(${mov.id})">X</button>
             </div>
         `;
+
         lista.appendChild(li);
     });
 
-    const saldo = ingresos - gastos;
-    saldoTotalEl.textContent = `$${saldo.toLocaleString()}`;
-    totalIngresosEl.textContent = `$${ingresos.toLocaleString()}`;
-    totalGastosEl.textContent = `$${gastos.toLocaleString()}`;
-    document.getElementById('contador-mov').textContent = movimientos.length;
+    const { ingresos, gastos, saldo } = calcularTotales();
+
+    saldoTotalEl.textContent = formatearMoneda(saldo);
+    saldoTotalEl.classList.toggle('saldo-negativo', saldo < 0);
+    totalIngresosEl.textContent = formatearMoneda(ingresos);
+    totalGastosEl.textContent = formatearMoneda(gastos);
+    contadorMovEl.textContent = movimientos.length;
 }
 
-// Agregar nuevo movimiento
+// Valida y registra un nuevo movimiento desde el formulario
 form.addEventListener('submit', (e) => {
     e.preventDefault();
-    const descripcion = document.getElementById('descripcion').value;
+
+    const descripcion = document.getElementById('descripcion').value.trim();
     const monto = parseFloat(document.getElementById('monto').value);
     const tipo = document.getElementById('tipo').value;
-if (monto <= 0) {
-    alert('El monto debe ser mayor a 0');
-    return;
-}
+
+    if (descripcion === '' || isNaN(monto) || monto <= 0) {
+        alert('Por favor ingresa una descripción válida y un monto mayor a 0');
+        return;
+    }
+
     const nuevoMovimiento = {
         id: Date.now(),
         descripcion,
@@ -62,22 +89,20 @@ if (monto <= 0) {
     movimientos.push(nuevoMovimiento);
     form.reset();
     actualizarInterfaz();
-
-
 });
 
-// Eliminar movimiento
+// Elimina un movimiento específico según su ID
 function eliminarMovimiento(id) {
     movimientos = movimientos.filter(mov => mov.id !== id);
     actualizarInterfaz();
 }
 
-//mejora rwalixada por aleja
+// Elimina todos los movimientos registrados en el historial
 document.getElementById('btn-limpiar').addEventListener('click', () => {
     movimientos = [];
     actualizarInterfaz();
 });
 
-// Cargar datos al iniciar
-actualizarInterfaz()
-saldoTotalEl.style.color = saldo < 0? '#e74c3c' : '#ffffff';
+// Inicializa la aplicación al cargar la página
+actualizarInterfaz();
+
